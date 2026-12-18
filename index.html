@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>紙妖一閃 ｜ 月夜の斬撃ゲーム</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="vol" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z M16 8q4 4 0 8 M19 5q7 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z M16 10l5 5m0-5-5 5"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="m9.8 3 .6-1h3.2l.9 2.7 2.1.9 2.6-1.1 2.1 2.4-1.2 2.5.8 2 2 1v2.8l-2.8 1-.8 1.6.6 2.1-2.3 1.8-2.7-1.3-2 .5-1.3 1.9-2.9-.5-.6-2.6-1.9-1.3-2.3.5-1.6-2.5 1.5-2.1-.2-2.3-2.2-1.5.8-2.8 2.6-.1 1.5-2-.2-2 2.6-1.2Z" transform="translate(1 1) scale(.9)"/><circle cx="12" cy="12" r="3.6"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3" d="M8 5v14m8-14v14"/></symbol>
+<symbol id="mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></symbol>
+<symbol id="arrow" viewBox="0 0 30 24"><path d="M1 12h27m-8-7 8 7-8 7"/></symbol>
+</svg>
+<canvas id="field" aria-label="斬撃フィールド"></canvas>
+<nav>
+<button id="stop" title="一時停止（Esc）" hidden><svg><use href="#pause"/></svg></button>
+<button id="sound" title="音を消す"><svg><use href="#vol"/></svg></button>
+<button id="options" title="操作と音の設定"><svg><use href="#gear"/></svg></button>
+<button id="full" title="全画面切替"><svg><use href="#expand"/></svg></button>
+</nav>
+<main id="home">
+<div class="eyebrow"><i></i>KAMIYO ISSEN<i></i></div>
+<h1>紙妖一閃</h1>
+<p>月夜に舞う紙の妖を、ひと振りで斬れ。</p>
+<button class="primary" id="start">いざ、出陣<svg><use href="#arrow"/></svg></button>
+<div class="duration">六十秒の腕試し</div>
+</main>
+<footer id="foot">
+<button id="guide"><svg><use href="#mouse"/></svg><span id="hint"></span></button>
+<div>最高得点 <b id="best">0</b></div>
+</footer>
+<section id="hud" hidden>
+<div>得点 <strong id="score"></strong></div>
+<div id="timePanel"><strong id="time"></strong> 秒<div id="line"><i id="bar"></i></div></div>
+<div id="chain"></div>
+</section>
+<div id="veil" hidden>
+<article id="config" hidden>
+<h2>操作と音</h2>
+<h3>斬り方</h3>
+<div id="modes">
+<button id="swing">振る</button><button id="drag">ドラッグ</button>
+</div>
+<p id="explain"></p>
+<h3><label for="sense">斬撃の感度</label> <output id="level"></output></h3>
+<input id="sense" type="range" min="1" max="9" step="1">
+<div class="ends"><span>低い・速く振る</span><span>高い・軽く振る</span></div>
+<h3 class="musicRow"><label for="volume">BGM <small>宵の疾風</small></label><button id="music" aria-pressed="true">オン</button></h3>
+<div class="musicRow"><input aria-label="BGM音量" id="volume" type="range" min="0" max="100" step="5"><output id="volumeText"></output></div>
+<p id="muted" hidden>全体が消音中です。右上のスピーカーで解除できます。</p>
+<button class="primary" id="close">決定</button>
+</article>
+<article id="breakPanel" hidden>
+<h2>一時停止</h2>
+<p id="reminder"></p>
+<button class="primary" id="resume">再開する</button>
+<button class="back">表題に戻る</button>
+</article>
+<article id="result" hidden>
+<h2>戦績</h2>
+<div id="record"></div>
+<div id="points"></div>
+<div id="stats"></div>
+<button class="primary" id="retry">もう一度</button>
+<button class="back">表題に戻る</button>
+</article>
+</div>
+<script src="blade.js"></script>
+<script src="art.js"></script>
+<script src="music.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
