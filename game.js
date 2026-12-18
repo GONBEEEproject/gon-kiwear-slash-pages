@@ -52,15 +52,20 @@
     g.gain.exponentialRampToValueAtTime(.0001,t+duration);
     o.connect(g).connect(audio.destination);o.start(t);o.stop(t+duration);
   }
+  let lastImpact=-1;
   function sliceSound(){
     if(!sound||!audio)return;
+    const simultaneous=audio.currentTime-lastImpact<.034;
+    lastImpact=audio.currentTime;
+    music?.duck();
     const o=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain(),t=audio.currentTime;
     o.buffer=noise;f.type="bandpass";f.frequency.setValueAtTime(7400,t);
     f.frequency.exponentialRampToValueAtTime(480,t+.145);
-    g.gain.setValueAtTime(.28,t);g.gain.exponentialRampToValueAtTime(.0001,t+.17);
+    g.gain.setValueAtTime(simultaneous?.085:.28,t);g.gain.exponentialRampToValueAtTime(.0001,t+.17);
     o.connect(f).connect(g).connect(audio.destination);o.start();
     const note=[392,440,523,587,659,784,880,1046,1175,1318][Math.min(combo,10)-1];
-    tone(168,.16,.22,0,48);tone(note,.4,.12,.018);tone(note*2.01,.21,.05,.018);
+    if(!simultaneous)tone(168,.16,.22,0,48);
+    tone(note,.4,simultaneous?.06:.12,.018);tone(note*2.01,.21,simultaneous?.018:.05,.018);
   }
   function updatePrefs(){
     $("swing").setAttribute("aria-pressed",!drag);$("drag").setAttribute("aria-pressed",drag);
@@ -96,7 +101,7 @@
     left=60;score=count=combo=bestChain=expiry=wave=spawn=freeze=shake=0;
     enemies=[];fragments=[];sparks=[];labels=[];show("play");
     if(event?.detail && !drag && !touch)move(event);
-    tone(293,.65,.18);tone(587,.6,.12,.12);
+    tone(147,.43,.11);tone(293,.32,.06,.06);
     hud();
   }
   function end(){
@@ -347,7 +352,8 @@
   }
   function draw(now){
     const elapsed=Math.max(0,(now-lastFrame)/1000);
-    lastFrame=now;clock+=elapsed;
+    // A queued animation frame may predate a synchronous audio warm-up.
+    lastFrame=Math.max(now,lastFrame);clock+=elapsed;
     if(mode==="play"){
       if(elapsed>.6)pause();else tick(elapsed);
     }
@@ -359,4 +365,5 @@
     wind();requestAnimationFrame(draw);
   }
   resize();show("home");requestAnimationFrame(draw);
+  if(sound&&musicOn)Music.prepare();
 })();
