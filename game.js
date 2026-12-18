@@ -7,7 +7,7 @@
   const stroke=new Blade.Stroke();
   let w,h,dpr,size,bg,mode="home",returnTo,dragging=false,ptr=null;
   let left,score,count,bestChain,combo,expiry,spawn,wave,freeze,shake;
-  let enemies=[],fragments=[],sparks=[],labels=[],trail=[];
+  let enemies=[],fragments=[],sparks=[],labels=[],trail=[],fanfare=[];
   let audio,noise,music,clock=0,lastFrame=performance.now();
   const touch=matchMedia("(pointer: coarse)").matches;
   const saved=key=>{try{return localStorage.getItem("kamiyo."+key)}catch{return null}};
@@ -17,9 +17,9 @@
   let musicOn=saved("music")!=="off";
   $("volume").value=saved("volume")??55;
   function syncMusic(){
-    if(mode==="play"&&musicOn&&sound&&audio&&Number($("volume").value)>0){
+    if(mode==="play"&&left>0&&musicOn&&sound&&audio&&Number($("volume").value)>0){
       music??=new Music.Player(audio);
-      music.play(Number($("volume").value)/100);
+      music.play(Number($("volume").value)/100,left);
     }else music?.stop(mode==="result"||mode==="home");
   }
   function clearInput(){stroke.reset();trail=[];dragging=false;ptr=null}
@@ -51,6 +51,7 @@
     g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(vol,t+.007);
     g.gain.exponentialRampToValueAtTime(.0001,t+duration);
     o.connect(g).connect(audio.destination);o.start(t);o.stop(t+duration);
+    return o;
   }
   let lastImpact=-1;
   function sliceSound(){
@@ -87,6 +88,7 @@
     $("best").textContent=fmt(best);
   }
   function show(next){
+    if(mode==="result")for(const note of fanfare.splice(0))note?.stop();
     mode=next;clearInput();document.activeElement.blur();
     document.body.classList.toggle("play",mode==="play");
     for(const id of ["home","foot"])$(id).hidden=mode!=="home";
@@ -99,6 +101,7 @@
   }
   function begin(event){
     left=60;score=count=combo=bestChain=expiry=wave=spawn=freeze=shake=0;
+    lastImpact=-1;
     enemies=[];fragments=[];sparks=[];labels=[];show("play");
     if(event?.detail && !drag && !touch)move(event);
     tone(147,.43,.11);tone(293,.32,.06,.06);
@@ -109,7 +112,7 @@
     best=Math.max(best,score);save("best",best);
     $("points").textContent=fmt(score);
     $("stats").textContent="斬った数 "+count+" 体　 最大 "+bestChain+" 連斬";
-    show("result");[392,523,587,784].forEach((n,i)=>tone(n,.75,.12,i*.105));
+    show("result");fanfare=[392,523,587,784].map((n,i)=>tone(n,.75,.12,i*.105));
   }
   function pause(){if(mode==="play")show("breakPanel")}
   function options(){returnTo=mode==="play"?"breakPanel":mode;show("config")}
@@ -244,18 +247,38 @@
   };
   function hud(){
     $("score").textContent=fmt(score);$("time").textContent=Math.ceil(left);
+    const remaining=left===0?enemies.filter(e=>!e.dead).length:0;
+    $("remaining").textContent=remaining?"　残り "+remaining+" 体":"";
     $("timePanel").style.color=left<10?"#ff744d":"";
     $("bar").style.transform="scaleX("+left/60+")";
     $("chain").textContent=combo>1?combo+" 連斬　×"+Math.min(10,combo):"";
     $("chain").style.opacity=Math.min(1,expiry*4);
   }
+  // Flocks are created outside the canvas, with staggered entry times.
+  // At the bell keep only masks that have already appeared in the last frame.
+  function onScreen(e){
+    const cos=Math.cos(e.a)*e.r/100,sin=Math.sin(e.a)*e.r/100;
+    return Blade.outline.some(([u,v])=>{
+      const x=e.x+u*cos-v*sin,y=e.y+u*sin+v*cos;
+      return x>=0&&x<=w&&y>=0&&y<=h;
+    });
+  }
   function tick(dt){
-    left=Math.max(0,left-dt);if(!left){end();return}
+    if(left>0){
+      left=Math.max(0,left-dt);
+      if(left===0){
+        spawn=Infinity;
+        enemies=enemies.filter(e=>!e.dead&&onScreen(e));
+        music?.stop(true);
+      }
+    }
     if((expiry-=dt)<=0)combo=0;
     freeze-=dt;shake=Math.max(0,shake-32*dt);
     const step=freeze>0?dt*.12:dt;
-    spawn-=step;
-    if(spawn<=0&&left>.55)group();
+    if(left>0){
+      spawn-=step;
+      if(spawn<=0)group();
+    }
     for(const e of enemies){
       e.x+=e.vx*step;e.y+=e.vy*step;e.vy+=e.gravity*step;e.a+=e.spin*step;
     }
@@ -273,6 +296,7 @@
     labels=labels.filter(l=>l.life>0);fragments=fragments.filter(f=>f.life>0);sparks=sparks.filter(f=>f.life>0);
     trail=trail.filter(t=>clock-t.birth<.164);
     hud();
+    if(left===0&&!enemies.length&&!fragments.length&&!sparks.length&&!labels.length)end();
   }
 
   function blade(){

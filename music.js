@@ -269,7 +269,7 @@ const Music = (() => {
       this.bus.connect(ctx.destination);
       this.offset=0;
     }
-    play(volume){
+    play(volume,remaining){
       const ctx=this.context;
       this.volume=volume;
       this.bus.gain.cancelScheduledValues(ctx.currentTime);
@@ -285,8 +285,17 @@ const Music = (() => {
       this.source=ctx.createBufferSource();
       this.source.buffer=this.buffer;
       this.source.loop=true;
-      this.source.connect(this.bus);
       this.started=ctx.currentTime;
+      if(Number.isFinite(remaining)){
+        // Independent of the short gain dips on hits. Never replay the opening
+        // while the last enemies are leaving, even on a late animation frame.
+        const ending=ctx.createGain(),duration=Math.min(remaining,this.buffer.duration-this.offset);
+        const fade=.72;
+        ending.gain.setValueAtTime(Math.min(1,duration/fade),this.started+max(0,duration-fade));
+        ending.gain.linearRampToValueAtTime(0,this.started+duration);
+        this.source.connect(ending);
+        ending.connect(this.bus);
+      }else this.source.connect(this.bus);
       this.source.start(this.started,this.offset);
     }
     // Briefly leave space for the blade and its pitched hit confirmation.

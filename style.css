@@ -32,7 +32,9 @@ footer button{display:flex;align-items:center;gap:10px;pointer-events:auto}
 b,strong{font:normal 1.75em Georgia;color:#fff8dd;margin-left:.3em;letter-spacing:.04em}
 #hud{top:4vh}
 #timePanel,#chain{position:absolute;left:50%;transform:translateX(-50%);text-align:center}
-#line{width:19vw;background:#fff3;height:3px;margin-top:6px}
+#timePanel{white-space:nowrap}
+#remaining{color:var(--gold)}
+#line{width:19vw;background:#fff3;height:3px;margin:6px auto 0}
 #bar{display:block;height:100%;background:var(--gold);transform-origin:left}
 #chain{top:155%;font-size:1.4em;white-space:nowrap;text-shadow:0 0 10px #f9692dcc,1px 2px 3px #071529}
 #veil{background:#020d20ad;display:grid;place-items:center;backdrop-filter:blur(5px);z-index:4}
